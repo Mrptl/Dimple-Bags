@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimple Bags &amp; Synthetics Pvt. Ltd. — 3D Industrial Packaging Showcase</title>
+  <meta name="description" content="Interactive 3D showcase of multi-layer LDPE stretch films, VCI anti-corrosion coils, heavy liners, and ISPM-15 timber pallets manufactured in Halol GIDC, Gujarat. Established 2009." />
+  <link rel="canonical" href="https://dimplebags.in/" />
+  <link rel="icon" type="image/png" href="assets/dimple_logo_user.png" />
+
+  <!-- Fonts: Unbounded (sculptural 3D industrial display) + DM Sans (crisp UI & body) + JetBrains Mono (HUD metrics & standards) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stage: '#050A14',       /* Deep obsidian industrial studio */
+            'stage-2': '#0B1325',   /* Elevated slate-navy surface */
+            'stage-line': 'rgba(255,255,255,0.10)',
+            cobalt: '#1657A8',      /* Exact logo wordmark blue */
+            'cobalt-glow': '#3B82F6',
+            'cobalt-deep': '#10417E',
+            bronze: '#9E583D',      /* Warm horse emblem bronze tuned for dark contrast */
+            'bronze-dark': '#82422E',
+            steel: '#939598',       /* Exact logo subtitle grey */
+            ice: '#F4F7FB'
+          },
+          fontFamily: {
+            display: ['Unbounded', 'system-ui', 'sans-serif'],
+            sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js (UMD global build for universal file:// and https:// support) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+
+  <style>
+    :root {
+      --stage: #050A14;
+      --stage-2: #0B1325;
+      --cobalt: #1657A8;
+      --cobalt-glow: #3B82F6;
+      --bronze: #9E583D;
+      --bronze-dark: #82422E;
+      --steel: #939598;
+    }
+
+    html {
+      font-size: 100%;
+      background: var(--stage);
+      color: #F1F5F9;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+
+    /* Typography scale with unitless line-heights */
+    .f-hero {
+      font-family: "Unbounded", system-ui, sans-serif;
+      font-size: clamp(2.1rem, 4.4vw, 3.9rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+
+    .f-h2 {
+      font-family: "Unbounded", system-ui, sans-serif;
+      font-size: clamp(1.5rem, 2.7vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+
+    .f-h3 {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+
+    .f-body {
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 58ch;
+      text-wrap: pretty;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient studio lighting + technical perspective floor grid */
+    .hero-atmosphere {
+      background:
+        radial-gradient(60% 55% at 72% 45%, rgba(22, 87, 168, 0.34), rgba(5, 10, 20, 0) 70%),
+        radial-gradient(40% 35% at 88% 72%, rgba(158, 88, 61, 0.22), rgba(5, 10, 20, 0) 70%),
+        radial-gradient(45% 40% at 15% 15%, rgba(59, 130, 246, 0.14), rgba(5, 10, 20, 0) 70%),
+        #050A14;
+    }
+
+    .studio-grid {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+    }
+
+    /* Glass HUD surfaces */
+    .hud-glass {
+      background: rgba(11, 19, 37, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Real cursor-reactive 3D tilt cards with dynamic specular glare */
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+      will-change: transform;
+      --mx: 50%;
+      --my: 50%;
+    }
+    .tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(360px circle at var(--mx) var(--my), rgba(59, 130, 246, 0.18), transparent 65%);
+      transition: opacity 250ms ease;
+    }
+    .tilt-card:hover::after {
+      opacity: 1;
+    }
+    .tilt-inner-lift {
+      transform: translateZ(26px);
+    }
+
+    /* True CSS 3D isometric exploded film stack */
+    .iso-scene {
+      perspective: 1200px;
+      min-height: 360px;
+    }
+    .iso-stack {
+      position: relative;
+      width: 260px;
+      height: 190px;
+      transform-style: preserve-3d;
+      transform: rotateX(58deg) rotateZ(-36deg);
+      transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+      --spread: 46px;
+    }
+    @media (min-width: 640px) {
+      .iso-stack {
+        width: 340px;
+        height: 230px;
+      }
+    }
+    .iso-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease;
+      backface-visibility: visible;
+    }
+    .iso-layer-a {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.55), rgba(22, 87, 168, 0.25));
+      box-shadow: 0 24px 60px rgba(22, 87, 168, 0.38), inset 0 1px 0 rgba(255,255,255,0.45);
+      transform: translateZ(calc(var(--spread) * 1.15));
+    }
+    .iso-layer-b {
+      background: linear-gradient(135deg, rgba(226, 232, 240, 0.28), rgba(147, 149, 152, 0.14));
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+      transform: translateZ(0px);
+    }
+    .iso-layer-c {
+      background: linear-gradient(135deg, rgba(158, 88, 61, 0.52), rgba(130, 66, 46, 0.22));
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+      transform: translateZ(calc(var(--spread) * -1.15));
+    }
+
+    /* CSS 3D fallback cylinder (displays automatically if WebGL is unavailable) */
+    .fallback-orb {
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #60A5FA, #1657A8 45%, #0B1325 82%);
+      box-shadow: inset -28px -32px 60px rgba(0,0,0,0.65), 0 0 90px rgba(22,87,168,0.55);
+      animation: orbFloat 5s ease-in-out infinite;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(8deg); }
+    }
+
+    /* Kinetic industrial marquee ribbon */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeMove 32s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeMove {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Page switcher animation */
+    .page-view {
+      display: none;
+    }
+    .page-view.is-open {
+      display: block;
+      animation: viewIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom industrial slider */
+    input[type="range"].ind-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+    input[type="range"].ind-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #3B82F6;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+    }
+    input[type="range"].ind-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #3B82F6;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+    }
+
+    /* Cost bar glow animation */
+    .glow-bar {
+      transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1), background 300ms ease;
+    }
+
+    /* Modal */
+    .modal-wrap {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+    .modal-wrap.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Pulse beacon on supply radar */
+    @keyframes beacon {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .radar-beacon {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: beacon 2.2s ease-out infinite;
+    }
+
+    /* Selection & focus */
+    ::selection {
+      background: #1657A8;
+      color: #FFFFFF;
+    }
+    :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid #60A5FA;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .marquee-track { animation: none; }
+    }
+
+    .wrap-id {
+      overflow-wrap: break-word;
+    }
+  </style>
+</head>
+<body class="bg-stage text-slate-100">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-cobalt focus:text-white focus:px-4 focus:py-2 focus:rounded">
+    Skip to content
+  </a>
+
+  <!-- =========================================================================
+       FLOATING GLASS HEADER (Persistent 2-page switcher)
+       ========================================================================= -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3">
+    <div class="max-w-[1360px] mx-auto hud-glass rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4 shadow-2xl shadow-black/40">
+
+      <!-- Brand -->
+      <button type="button" onclick="openPage('overview', true)" class="flex items-center gap-3 shrink-0" aria-label="Dimple Bags Overview">
+        <span class="bg-white rounded-lg px-2 py-1 inline-flex items-center">
+          <img src="assets/dimple_logo_user.png" alt="Dimple Bags &amp; Synthetics Pvt. Ltd." class="h-8 w-auto object-contain" />
+        </span>
+        <span class="hidden xl:block text-sm font-semibold text-white whitespace-nowrap">Dimple Bags</span>
+      </button>
+
+      <!-- 2-Page Pill Navigation -->
+      <nav aria-label="Site pages" role="tablist" class="hidden md:flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-1 text-sm">
+        <button id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="page-overview" onclick="openPage('overview', true)" class="px-4 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors bg-cobalt text-white">
+          3D Showcase
+        </button>
+        <button id="tab-archive" type="button" role="tab" aria-selected="false" aria-controls="page-archive" onclick="openPage('archive', true)" class="px-4 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors text-slate-300 hover:text-white">
+          Tools &amp; Classics
+        </button>
+        <a href="#inquiry" class="px-4 py-1.5 rounded-lg font-medium whitespace-nowrap text-slate-300 hover:text-white transition-colors">
+          Quote
+        </a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="hidden sm:flex items-center gap-3 shrink-0">
+        <a href="tel:+918128539646" class="text-xs font-mono text-slate-300 hover:text-white tabular whitespace-nowrap hidden lg:inline">
+          <bdi>+91&nbsp;81285&nbsp;39646</bdi>
+        </a>
+        <a href="#inquiry" class="px-4 py-2 rounded-xl bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold whitespace-nowrap transition-colors shadow-lg shadow-cobalt/40">
+          Request quote
+        </a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="menuBtn" type="button" class="md:hidden w-10 h-10 rounded-xl border border-white/15 inline-flex items-center justify-center text-white" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle menu">
+        <svg id="mOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <svg id="mClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileNav" class="hidden md:hidden max-w-[1360px] mx-auto mt-2 hud-glass rounded-2xl p-4 space-y-2 shadow-2xl">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="mtab-overview" type="button" onclick="openPage('overview', true); closeMenu();" class="py-2.5 rounded-xl text-sm font-semibold bg-cobalt text-white">3D Showcase</button>
+        <button id="mtab-archive" type="button" onclick="openPage('archive', true); closeMenu();" class="py-2.5 rounded-xl text-sm font-medium bg-white/5 text-slate-200 border border-white/10">Tools &amp; Classics</button>
+      </div>
+      <a href="#inquiry" onclick="closeMenu()" class="block text-center py-2.5 rounded-xl text-sm font-medium text-white bg-white/10">Request quote</a>
+      <a href="tel:+918128539646" class="block text-center py-1.5 text-sm font-mono text-slate-300 tabular"><bdi>+91&nbsp;81285&nbsp;39646</bdi></a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- =======================================================================
+         PAGE 1: VIRAL 3D INDUSTRIAL SHOWCASE (All-New)
+         ======================================================================= -->
+    <div id="page-overview" class="page-view is-open" role="tabpanel" aria-labelledby="tab-overview">
+
+      <!-- 1. INTERACTIVE 3D WEBGL HERO -->
+      <section class="relative hero-atmosphere pt-28 sm:pt-32 pb-16 lg:pt-28 lg:pb-12 min-h-[100svh] flex flex-col justify-center overflow-hidden border-b border-white/10">
+        <div class="studio-grid absolute inset-0 pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-[1360px] w-full mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+          <!-- Left: Bold sculptural headline & controls -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="inline-flex items-center gap-2.5 text-xs font-mono text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-cobalt-glow shadow-[0_0_12px_#3B82F6]"></span>
+              <span>Halol GIDC · Gujarat · Est. 2009</span>
+            </div>
+
+            <h1 class="f-hero text-white">
+              Precision polymer engineering in 3D.
+            </h1>
+
+            <p class="f-body text-slate-300">
+              Multi-layer LDPE stretch films, VCI anti-corrosion barriers, heavy liners, and heat-treated ISPM-15 timber pallets extruded directly by Dimple Bags &amp; Synthetics.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#inquiry" class="px-6 py-3.5 rounded-xl bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold shadow-xl shadow-cobalt/40 transition-colors">
+                Get factory quote
+              </a>
+              <button type="button" onclick="openPage('archive', true)" class="px-6 py-3.5 rounded-xl hud-glass text-white hover:border-cobalt-glow/60 text-sm font-medium transition-colors">
+                Explore spec tools
+              </button>
+            </div>
+
+            <!-- Live compact telemetry strip -->
+            <dl class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+              <div>
+                <dt class="text-xs text-slate-400">Capacity</dt>
+                <dd class="mt-0.5 text-lg sm:text-xl font-bold text-white tabular">15k+ MT</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-400">Accounts</dt>
+                <dd class="mt-0.5 text-lg sm:text-xl font-bold text-white tabular">500+</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-400">Award</dt>
+                <dd class="mt-0.5 text-lg sm:text-xl font-bold text-bronze tabular">MSME ’23</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Right: Live Three.js Interactive 3D Viewport -->
+          <div class="lg:col-span-7 relative">
+            <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-[#040812]/60 shadow-[0_30px_100px_rgba(0,0,0,0.65)] h-[390px] sm:h-[470px] lg:h-[540px]">
+
+              <!-- WebGL Canvas container -->
+              <div id="webglStage" class="w-full h-full cursor-grab active:cursor-grabbing" aria-label="Interactive 3D packaging model. Drag to rotate."></div>
+
+              <!-- Graceful Fallback (hidden when WebGL loads cleanly) -->
+              <div id="webglFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center">
+                <div class="fallback-orb"></div>
+                <p class="text-sm text-slate-300 max-w-xs">Live 3D rendering requires WebGL and CDN access. Open with internet enabled for the full rotatable polymer model.</p>
+              </div>
+
+              <!-- Floating Top-Left Live HUD Badge -->
+              <div class="absolute top-4 left-4 hud-glass rounded-xl px-3.5 py-2 pointer-events-none">
+                <p id="hudModelName" class="text-xs font-semibold text-white">LDPE Stretch Roll</p>
+                <p id="hudModelSpec" class="text-xs font-mono text-sky-300 tabular">23 μm · 300% pre-stretch</p>
+              </div>
+
+              <!-- Floating Top-Right Drag Hint -->
+              <div class="hidden sm:flex absolute top-4 right-4 hud-glass rounded-xl px-3 py-1.5 text-xs font-mono text-slate-300 pointer-events-none items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Drag to orbit 360°
+              </div>
+
+              <!-- Bottom 3D Model Switcher Bar -->
+              <div class="absolute bottom-4 inset-x-4 flex flex-wrap justify-center gap-2" role="tablist" aria-label="3D model selector">
+                <button type="button" role="tab" aria-selected="true" data-model="stretch" onclick="set3DModel('stretch')" class="model-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cobalt text-white shadow-lg shadow-cobalt/40 transition-colors">
+                  Stretch roll
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-model="vci" onclick="set3DModel('vci')" class="model-btn px-3.5 py-2 rounded-xl text-xs font-medium hud-glass text-slate-200 hover:text-white transition-colors">
+                  VCI coil
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-model="pallet" onclick="set3DModel('pallet')" class="model-btn px-3.5 py-2 rounded-xl text-xs font-medium hud-glass text-slate-200 hover:text-white transition-colors">
+                  ISPM-15 pallet
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-model="layers" onclick="set3DModel('layers')" class="model-btn px-3.5 py-2 rounded-xl text-xs font-medium hud-glass text-slate-200 hover:text-white transition-colors">
+                  Co-ex layers
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 2. KINETIC INDUSTRIAL MARQUEE -->
+      <div class="marquee-wrap border-b border-white/10 bg-[#080F1E] overflow-hidden py-4" aria-hidden="true">
+        <div class="marquee-track font-mono text-xs sm:text-sm text-slate-300 tracking-wide whitespace-nowrap">
+          <span class="mx-6">LDPE STRETCH &amp; SHRINK FILM</span><span class="text-cobalt-glow">◆</span>
+          <span class="mx-6">VCI ANTI-CORROSION BARRIERS</span><span class="text-bronze">◆</span>
+          <span class="mx-6">ISPM-15 HEAT-TREATED PALLETS</span><span class="text-cobalt-glow">◆</span>
+          <span class="mx-6">ISO 9001:2015 CERTIFIED</span><span class="text-bronze">◆</span>
+          <span class="mx-6">ASTM D882 / D1709 TESTED</span><span class="text-cobalt-glow">◆</span>
+          <span class="mx-6">RAMDEV GROUP ENTERPRISE</span><span class="text-bronze">◆</span>
+          <span class="mx-6">INDIA 5000 BEST MSME 2023</span><span class="text-cobalt-glow">◆</span>
+          <!-- duplicated seamlessly -->
+          <span class="mx-6">LDPE STRETCH &amp; SHRINK FILM</span><span class="text-cobalt-glow">◆</span>
+          <span class="mx-6">VCI ANTI-CORROSION BARRIERS</span><span class="text-bronze">◆</span>
+          <span class="mx-6">ISPM-15 HEAT-TREATED PALLETS</span><span class="text-cobalt-glow">◆</span>
+          <span class="mx-6">ISO 9001:2015 CERTIFIED</span><span class="text-bronze">◆</span>
+          <span class="mx-6">ASTM D882 / D1709 TESTED</span><span class="text-cobalt-glow">◆</span>
+          <span class="mx-6">RAMDEV GROUP ENTERPRISE</span><span class="text-bronze">◆</span>
+          <span class="mx-6">INDIA 5000 BEST MSME 2023</span><span class="text-cobalt-glow">◆</span>
+        </div>
+      </div>
+
+      <!-- 3. 3D PERSPECTIVE-TILT BENTO PRODUCT GALLERY (Cursor-reactive glare + real photography) -->
+      <section class="py-20 lg:py-28 bg-stage border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8">
+
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-xl space-y-3">
+              <p class="text-xs font-mono text-sky-400">Hover cards for 3D depth</p>
+              <h2 class="f-h2 text-white">Engineered product lines</h2>
+            </div>
+            <p class="f-body text-slate-400 max-w-md">
+              Built on multi-layer co-extrusion towers and computerized heat-treatment kilns inside our Halol GIDC complex.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5" style="perspective: 1400px;">
+
+            <!-- Hero Bento Card: Stretch Film -->
+            <article class="tilt-card md:col-span-7 rounded-3xl overflow-hidden bg-stage-2 border border-white/10 min-h-[340px] flex flex-col justify-end relative group">
+              <img src="assets/stretch_rolls.jpg" alt="Clear heavy-duty LDPE stretch wrap and shrink film rolls on kraft cores" class="absolute inset-0 w-full h-full object-cover opacity-85 transition-transform duration-700 group-hover:scale-105" width="1200" height="896" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-stage via-stage/55 to-transparent"></div>
+              <div class="relative z-10 p-7 sm:p-9 space-y-3 tilt-inner-lift">
+                <p class="font-mono text-xs text-sky-300 tabular">12–50 μm · Up to 300% pre-stretch</p>
+                <h3 class="text-2xl sm:text-3xl font-bold text-white">Multi-Layer Stretch &amp; Shrink Films</h3>
+                <p class="text-sm text-slate-200 max-w-lg">Virgin octene LLDPE cast and blown rolls for high-speed pallet wrappers and manual containment.</p>
+                <div class="flex flex-wrap gap-4 pt-2 text-sm">
+                  <button type="button" onclick="inspectInHero('stretch')" class="text-sky-300 hover:text-white font-semibold underline underline-offset-4">Inspect in 3D</button>
+                  <button type="button" onclick="openCalc('stretch')" class="text-white hover:text-sky-300 font-medium">Open yield calculator</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tall Bento Card: VCI -->
+            <article class="tilt-card md:col-span-5 rounded-3xl overflow-hidden bg-stage-2 border border-white/10 min-h-[340px] flex flex-col justify-end relative group">
+              <img src="assets/vci_liners.jpg" alt="Blue VCI anti-corrosion polyethylene bags and heavy liner roll beside steel gears" class="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105" width="1200" height="896" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-stage via-stage/60 to-transparent"></div>
+              <div class="relative z-10 p-7 sm:p-9 space-y-3 tilt-inner-lift">
+                <p class="font-mono text-xs text-bronze tabular">50–180 μm · 24-month dry shield</p>
+                <h3 class="text-2xl font-bold text-white">VCI Anti-Corrosion Packaging</h3>
+                <p class="text-sm text-slate-200">Nitrite-free vapor barriers protecting gears, shafts, and coils with zero grease cleanup.</p>
+                <div class="flex flex-wrap gap-4 pt-2 text-sm">
+                  <button type="button" onclick="inspectInHero('vci')" class="text-sky-300 hover:text-white font-semibold underline underline-offset-4">Inspect in 3D</button>
+                  <button type="button" onclick="openCalc('vci')" class="text-white hover:text-sky-300 font-medium">Configure barrier</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Bento Card: Wooden Pallets -->
+            <article class="tilt-card md:col-span-5 rounded-3xl overflow-hidden bg-stage-2 border border-white/10 min-h-[310px] flex flex-col justify-end relative group">
+              <img src="assets/wooden_pallets.jpg" alt="Heat-treated timber crates and stamped wooden pallets in shipping warehouse" class="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105" width="1200" height="896" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-stage via-stage/60 to-transparent"></div>
+              <div class="relative z-10 p-7 sm:p-8 space-y-3 tilt-inner-lift">
+                <p class="font-mono text-xs text-bronze tabular">IPPC IN-814-HT · 500–3,000 kg</p>
+                <h3 class="text-2xl font-bold text-white">ISPM-15 Pallets &amp; Crates</h3>
+                <p class="text-sm text-slate-200">Kiln-dried pine and hardwood bases stamped for global export clearance.</p>
+                <button type="button" onclick="inspectInHero('pallet')" class="text-sm text-sky-300 hover:text-white font-semibold underline underline-offset-4">Inspect in 3D</button>
+              </div>
+            </article>
+
+            <!-- Bento Card: Extrusion Plant + Liners & Corrugated -->
+            <article class="tilt-card md:col-span-7 rounded-3xl overflow-hidden bg-stage-2 border border-white/10 min-h-[310px] flex flex-col justify-end relative group">
+              <img src="assets/hero_plant.jpg" alt="Multi-layer blown film extrusion towers and finished palletized rolls" class="absolute inset-0 w-full h-full object-cover opacity-75 transition-transform duration-700 group-hover:scale-105" width="1376" height="768" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-stage via-stage/65 to-stage/10"></div>
+              <div class="relative z-10 p-7 sm:p-9 space-y-3 tilt-inner-lift">
+                <p class="font-mono text-xs text-sky-300 tabular">40–250 μm · 3 / 5 / 7 ply · 65,000 sq. ft.</p>
+                <h3 class="text-2xl sm:text-3xl font-bold text-white">Heavy Liners, Mulch &amp; Corrugated Cartons</h3>
+                <p class="text-sm text-slate-200 max-w-lg">Zero-pinhole drum liners, UV silver-black agricultural mulch film, and Ramdev Group master shipping cartons delivered together.</p>
+                <div class="flex flex-wrap gap-4 pt-2 text-sm">
+                  <button type="button" onclick="openCalc('liner')" class="text-sky-300 hover:text-white font-semibold underline underline-offset-4">Configure liner gauge</button>
+                  <button type="button" onclick="prefillProduct('Corrugated Boxes & Mono-Cartons')" class="text-white hover:text-sky-300 font-medium">Quote cartons</button>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. INTERACTIVE CSS 3D ISOMETRIC CO-EXTRUSION LAYER EXPLORER -->
+      <section class="py-20 lg:py-28 bg-gradient-to-b from-stage to-[#081226] border-b border-white/10 overflow-hidden">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+          <div class="lg:col-span-5 space-y-6">
+            <p class="text-xs font-mono text-sky-400">Interactive exploded view</p>
+            <h2 class="f-h2 text-white">Three-layer film anatomy</h2>
+            <p class="f-body text-slate-300">
+              Drag the separation control to explode our A/B/C co-extruded polymer sheet and inspect what each layer contributes during pallet wrapping and transit.
+            </p>
+
+            <div class="hud-glass rounded-2xl p-5 space-y-3">
+              <div class="flex justify-between items-baseline text-sm">
+                <label for="layerSpread" class="font-medium text-white">Layer separation</label>
+                <output for="layerSpread" id="spreadOut" class="font-mono text-sky-300 tabular">46 mm</output>
+              </div>
+              <input id="layerSpread" type="range" min="10" max="90" value="46" class="ind-slider" oninput="updateLayerSpread(this.value)" />
+            </div>
+
+            <dl class="space-y-3 text-sm pt-2">
+              <div class="flex items-start gap-3">
+                <span class="w-3 h-3 rounded-sm bg-cobalt-glow mt-1 shrink-0"></span>
+                <div><dt class="font-semibold text-white">Layer A — Outer cling &amp; gloss</dt><dd class="text-slate-400">High tack inner face locks wraps tightly without adhesives.</dd></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-3 h-3 rounded-sm bg-slate-300 mt-1 shrink-0"></span>
+                <div><dt class="font-semibold text-white">Layer B — Load-bearing octene core</dt><dd class="text-slate-400">Delivers tensile strength above 38&nbsp;MPa and 300% pre-stretch.</dd></div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-3 h-3 rounded-sm bg-bronze mt-1 shrink-0"></span>
+                <div><dt class="font-semibold text-white">Layer C — Puncture &amp; barrier skin</dt><dd class="text-slate-400">Resists sharp pallet corners, moisture, or VCI release.</dd></div>
+              </div>
+            </dl>
+          </div>
+
+          <div class="lg:col-span-7 iso-scene flex items-center justify-center py-12">
+            <div id="isoStack" class="iso-stack">
+              <div class="iso-layer iso-layer-a">
+                <span class="font-mono text-xs text-white/90">LAYER A</span>
+                <span class="text-sm sm:text-base font-bold text-white">High-Cling Outer Skin</span>
+              </div>
+              <div class="iso-layer iso-layer-b">
+                <span class="font-mono text-xs text-white/90">LAYER B</span>
+                <span class="text-sm sm:text-base font-bold text-white">Octene Structural Core</span>
+              </div>
+              <div class="iso-layer iso-layer-c">
+                <span class="font-mono text-xs text-white/90">LAYER C</span>
+                <span class="text-sm sm:text-base font-bold text-white">Puncture / VCI Barrier</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 5. CRISP DAYLIGHT BAND — STANDARDS, LEADERSHIP & CTA BRIDGE -->
+      <section class="py-20 lg:py-24 bg-ice text-slate-900">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8 space-y-16">
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div class="lg:col-span-7">
+              <p class="text-xs font-mono text-cobalt font-semibold mb-2">Verified credentials</p>
+              <h2 class="f-h2 text-slate-900">Tested inside Halol. Trusted worldwide.</h2>
+            </div>
+            <div class="lg:col-span-5 lg:text-right">
+              <button type="button" onclick="openPage('archive', true)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-cobalt text-white text-sm font-semibold transition-colors">
+                Open Tools &amp; Classics (Page 2)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
+              <p class="font-mono text-xs text-cobalt font-semibold tabular">ISO 9001:2015</p>
+              <h3 class="text-lg font-bold text-slate-900">Quality System</h3>
+              <p class="text-sm text-slate-600">Audited extrusion, slitting, and batch traceability across both Halol units.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
+              <p class="font-mono text-xs text-bronze-dark font-semibold tabular">IPPC IN-814-HT</p>
+              <h3 class="text-lg font-bold text-slate-900">ISPM-15 Kiln</h3>
+              <p class="text-sm text-slate-600">Computerized 56&nbsp;°C core heat treatment for smooth global customs clearance.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
+              <p class="font-mono text-xs text-cobalt font-semibold tabular">ASTM D882 / D1709</p>
+              <h3 class="text-lg font-bold text-slate-900">Metrology Lab</h3>
+              <p class="text-sm text-slate-600">Dart drop, tensile elongation, and tear strength logged before dispatch.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
+              <p class="font-mono text-xs text-bronze-dark font-semibold tabular">India 5000 · 2023</p>
+              <h3 class="text-lg font-bold text-slate-900">Best MSME Award</h3>
+              <p class="text-sm text-slate-600">Led by Mr.&nbsp;Yogesh Patel under the Ramdev Group (est. 1988).</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div><!-- /#page-overview -->
+
+
+    <!-- =======================================================================
+         PAGE 2: TOOLS & CLASSICS (Improvised Best Sections in 3D Obsidian Theme)
+         ======================================================================= -->
+    <div id="page-archive" class="page-view" role="tabpanel" aria-labelledby="tab-archive">
+
+      <section class="hero-atmosphere pt-28 sm:pt-32 pb-16 border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl space-y-4">
+            <p class="text-xs font-mono text-sky-400">Page 2 · Improvised from existing files</p>
+            <h1 class="f-hero text-white">Tools &amp; Classics</h1>
+            <p class="f-body text-slate-300">
+              The strongest interactive sections from <span class="font-mono text-sm text-white">home.html</span>, <span class="font-mono text-sm text-white">index1.html</span>, <span class="font-mono text-sm text-white">index2.html</span>, and <span class="font-mono text-sm text-white">index3.html</span>—elevated with unified colors, 3D tilt depth, and clean typography.
+            </p>
+          </div>
+          <button type="button" onclick="openPage('overview', true)" class="self-start lg:self-auto px-5 py-2.5 rounded-xl hud-glass text-white hover:border-cobalt-glow/60 text-sm font-medium whitespace-nowrap transition-colors">
+            Back to 3D Showcase
+          </button>
+        </div>
+      </section>
+
+      <!-- 1. INTERACTIVE SPEC & YIELD CALCULATOR (from home.html) -->
+      <section id="calculator" class="py-20 bg-stage border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8">
+
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <p class="text-xs font-mono text-sky-400 mb-2">Improvised from home.html</p>
+              <h2 class="f-h2 text-white">Spec &amp; Yield Calculator</h2>
+            </div>
+            <div role="tablist" aria-label="Calculator product tabs" class="flex flex-wrap gap-2">
+              <button type="button" role="tab" aria-selected="true" id="calc-stretch" onclick="setCalc('stretch')" class="calc-tab px-4 py-2 rounded-xl text-sm font-semibold bg-cobalt text-white transition-colors">Stretch</button>
+              <button type="button" role="tab" aria-selected="false" id="calc-vci" onclick="setCalc('vci')" class="calc-tab px-4 py-2 rounded-xl text-sm font-medium hud-glass text-slate-300 hover:text-white transition-colors">VCI</button>
+              <button type="button" role="tab" aria-selected="false" id="calc-liner" onclick="setCalc('liner')" class="calc-tab px-4 py-2 rounded-xl text-sm font-medium hud-glass text-slate-300 hover:text-white transition-colors">Liners</button>
+              <button type="button" role="tab" aria-selected="false" id="calc-pallets" onclick="setCalc('pallets')" class="calc-tab px-4 py-2 rounded-xl text-sm font-medium hud-glass text-slate-300 hover:text-white transition-colors">Pallets</button>
+            </div>
+          </div>
+
+          <div class="hud-glass rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <h3 id="calcTitle" class="text-2xl font-bold text-white">Machine &amp; manual high-yield stretch wrap</h3>
+                <p id="calcDesc" class="f-body text-slate-300 mt-2">Multi-layer co-extruded film engineered for high elongation and puncture resistance during palletized freight.</p>
+              </div>
+
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-baseline gap-2">
+                  <label for="calcSlider" id="calcLabel" class="text-sm font-medium text-white">Film thickness (gauge)</label>
+                  <output for="calcSlider" id="calcOut" class="text-2xl font-bold font-mono text-sky-300 tabular">23 μm</output>
+                </div>
+                <input id="calcSlider" type="range" min="12" max="50" value="23" class="ind-slider" oninput="renderCalc(this.value)" />
+                <div class="flex justify-between text-xs text-slate-400">
+                  <span id="calcMin">12 μm (light duty)</span>
+                  <span id="calcMax">50 μm (heavy industrial)</span>
+                </div>
+              </div>
+
+              <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                  <dt class="text-xs text-slate-400">Range</dt>
+                  <dd id="calcM1" class="mt-1 font-semibold text-white tabular">12–50 μm</dd>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                  <dt class="text-xs text-slate-400">Strength</dt>
+                  <dd id="calcM2" class="mt-1 font-semibold text-white tabular">&gt; 38 MPa</dd>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                  <dt class="text-xs text-slate-400">Standard</dt>
+                  <dd id="calcM3" class="mt-1 font-mono text-xs text-sky-300">ASTM D882 / D1709</dd>
+                </div>
+              </dl>
+            </div>
+
+            <aside class="lg:col-span-5 bg-[#040914] border border-white/10 rounded-2xl p-6 space-y-5">
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h4 class="text-sm font-semibold text-white">Calculated output</h4>
+                <span class="font-mono text-xs text-emerald-400">LIVE</span>
+              </div>
+              <p id="calcResult" class="text-3xl font-bold font-mono text-sky-300 tabular">~47.3 m² / kg</p>
+              <dl class="divide-y divide-white/10 text-sm">
+                <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-400">Material</dt><dd id="calcResin" class="text-right text-white">Virgin octene LLDPE</dd></div>
+                <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-400">Width / size</dt><dd id="calcWidth" class="text-right font-mono text-xs text-white tabular">250–1,500 mm</dd></div>
+                <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-400">Core / stamp</dt><dd id="calcCore" class="text-right text-white tabular">76 mm paperboard</dd></div>
+                <div class="py-2.5 flex justify-between gap-4"><dt class="text-slate-400">Lead time</dt><dd id="calcLead" class="text-right text-emerald-300">48 hrs JIT</dd></div>
+              </dl>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button type="button" onclick="sendCalcToQuote()" class="flex-1 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold transition-colors">Add to quote</button>
+                <button type="button" onclick="openTds()" class="py-2.5 px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-medium transition-colors">View TDS</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 5-STAGE HALOL PROCESS PIPELINE (from home.html) -->
+      <section class="py-20 bg-stage-2 border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <div>
+              <p class="text-xs font-mono text-bronze mb-2">Improvised from home.html · 65,000 sq. ft.</p>
+              <h2 class="f-h2 text-white">Halol extrusion pipeline</h2>
+            </div>
+            <p class="font-mono text-xs text-slate-400 tabular">850 MT / mo blown towers · 450 m / min slitting</p>
+          </div>
+
+          <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" style="perspective: 1200px;">
+            <li class="tilt-card hud-glass rounded-2xl p-5 space-y-2 border-t-2 border-t-cobalt-glow">
+              <span class="font-mono text-xs text-sky-300 tabular">01</span>
+              <h3 class="text-base font-bold text-white">Resin silos</h3>
+              <p class="text-sm text-slate-300">Direct contracts with RIL, IOCL, GAIL, and ONGC.</p>
+            </li>
+            <li class="tilt-card hud-glass rounded-2xl p-5 space-y-2 border-t-2 border-t-cobalt-glow">
+              <span class="font-mono text-xs text-sky-300 tabular">02</span>
+              <h3 class="text-base font-bold text-white">Co-ex towers</h3>
+              <p class="text-sm text-slate-300">3-layer A/B/C blown film with IBC cooling control.</p>
+            </li>
+            <li class="tilt-card hud-glass rounded-2xl p-5 space-y-2 border-t-2 border-t-slate-400">
+              <span class="font-mono text-xs text-slate-300 tabular">03</span>
+              <h3 class="text-base font-bold text-white">Slitting &amp; corona</h3>
+              <p class="text-sm text-slate-300">50&nbsp;mm min slit, 38–48&nbsp;Dyne/cm print readiness.</p>
+            </li>
+            <li class="tilt-card hud-glass rounded-2xl p-5 space-y-2 border-t-2 border-t-emerald-400">
+              <span class="font-mono text-xs text-emerald-300 tabular">04</span>
+              <h3 class="text-base font-bold text-white">ASTM metrology</h3>
+              <p class="text-sm text-slate-300">Dart drop, tensile, tear, and pinhole clearance.</p>
+            </li>
+            <li class="tilt-card hud-glass rounded-2xl p-5 space-y-2 border-t-2 border-t-bronze sm:col-span-2 lg:col-span-1">
+              <span class="font-mono text-xs text-bronze tabular">05</span>
+              <h3 class="text-base font-bold text-white">Port dispatch</h3>
+              <p class="text-sm text-slate-300">Direct highway runs to Mundra, Kandla &amp; JNPT.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 3. DOWNGAUGED COST INDEX (from index1.html) -->
+      <section class="py-20 bg-stage border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5 space-y-5">
+            <p class="text-xs font-mono text-sky-400">Improvised from index1.html</p>
+            <h2 class="f-h2 text-white">Downgauged cost index</h2>
+            <p class="f-body text-slate-300">Compare a conventional 30&nbsp;μm single-layer baseline (index 100) against a 23&nbsp;μm co-extruded Dimple Bags film setup.</p>
+            <div class="inline-flex gap-2 p-1 rounded-xl bg-white/5 border border-white/10">
+              <button type="button" id="costDimple" onclick="setCostMode('dimple')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-cobalt text-white transition-colors">Dimple engineered</button>
+              <button type="button" id="costConv" onclick="setCostMode('conv')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition-colors">Baseline (100)</button>
+            </div>
+            <p id="costNote" class="text-sm font-medium text-bronze tabular">Weighted estimate: ~26% lower landed cost per pallet.</p>
+          </div>
+
+          <div class="lg:col-span-7 hud-glass rounded-3xl p-7 sm:p-9 space-y-6">
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-white font-medium">Film mass per pallet</span><span id="cVal1" class="font-mono text-sky-300 tabular">72 (-28%)</span></div>
+              <div class="h-4 rounded-full bg-white/10 overflow-hidden"><div id="cBar1" class="glow-bar h-full rounded-full bg-gradient-to-r from-cobalt to-cobalt-glow" style="width:72%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-white font-medium">Transit damage &amp; rework</span><span id="cVal2" class="font-mono text-sky-300 tabular">64 (-36%)</span></div>
+              <div class="h-4 rounded-full bg-white/10 overflow-hidden"><div id="cBar2" class="glow-bar h-full rounded-full bg-gradient-to-r from-cobalt to-cobalt-glow" style="width:64%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-white font-medium">Direct mill unit price</span><span id="cVal3" class="font-mono text-sky-300 tabular">82 (-18%)</span></div>
+              <div class="h-4 rounded-full bg-white/10 overflow-hidden"><div id="cBar3" class="glow-bar h-full rounded-full bg-gradient-to-r from-cobalt to-cobalt-glow" style="width:82%;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-white font-medium">Storage floor footprint</span><span id="cVal4" class="font-mono text-sky-300 tabular">78 (-22%)</span></div>
+              <div class="h-4 rounded-full bg-white/10 overflow-hidden"><div id="cBar4" class="glow-bar h-full rounded-full bg-gradient-to-r from-cobalt to-cobalt-glow" style="width:78%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. RAMDEV GROUP MATRIX (from home.html) -->
+      <section class="py-20 bg-stage-2 border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <p class="text-xs font-mono text-bronze mb-2">Improvised from home.html · Group since 1988</p>
+              <h2 class="f-h2 text-white">Ramdev Group enterprises</h2>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" style="perspective: 1200px;">
+            <div class="tilt-card hud-glass rounded-2xl p-6 space-y-2 border-t-2 border-t-cobalt-glow">
+              <p class="text-xs font-mono text-sky-300">Plastics &amp; films</p>
+              <h3 class="text-lg font-bold text-white">Dimple Bags &amp; Synthetics</h3>
+              <p class="text-sm text-slate-300">Stretch wrap, VCI barriers, heavy liners &amp; UV mulch film.</p>
+            </div>
+            <div class="tilt-card hud-glass rounded-2xl p-6 space-y-2 border-t-2 border-t-bronze">
+              <p class="text-xs font-mono text-bronze">Export timber</p>
+              <h3 class="text-lg font-bold text-white">Ramdev Wooden Industries</h3>
+              <p class="text-sm text-slate-300">ISPM-15 certified pine &amp; hardwood pallets and crates.</p>
+            </div>
+            <div class="tilt-card hud-glass rounded-2xl p-6 space-y-2 border-t-2 border-t-slate-400">
+              <p class="text-xs font-mono text-slate-300">Corrugated</p>
+              <h3 class="text-lg font-bold text-white">Multipack Industries</h3>
+              <p class="text-sm text-slate-300">Master cartons, corrugated rolls &amp; printed mono-cartons.</p>
+            </div>
+            <div class="tilt-card hud-glass rounded-2xl p-6 space-y-2 border-t-2 border-t-slate-500">
+              <p class="text-xs font-mono text-slate-300">Paper board</p>
+              <h3 class="text-lg font-bold text-white">Ramdev Paper Box Industries</h3>
+              <p class="text-sm text-slate-300">Heavy fluting grades and precision industrial paper boxes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. GLOBAL SUPPLY RADAR (from index3.html) -->
+      <section class="py-20 bg-stage border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8 space-y-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-mono text-sky-400 mb-2">Improvised from index3.html</p>
+              <h2 class="f-h2 text-white">Supply &amp; export radar</h2>
+            </div>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Dispatch hubs">
+              <button type="button" role="tab" aria-selected="true" data-h="halol" onclick="setHub('halol')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-cobalt text-white">Halol HQ</button>
+              <button type="button" role="tab" aria-selected="false" data-h="mundra" onclick="setHub('mundra')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white">Mundra</button>
+              <button type="button" role="tab" aria-selected="false" data-h="jnpt" onclick="setHub('jnpt')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white">JNPT</button>
+              <button type="button" role="tab" aria-selected="false" data-h="delhi" onclick="setHub('delhi')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white">Delhi-NCR</button>
+              <button type="button" role="tab" aria-selected="false" data-h="chennai" onclick="setHub('chennai')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white">Chennai</button>
+              <button type="button" role="tab" aria-selected="false" data-h="dubai" onclick="setHub('dubai')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white">Jebel Ali</button>
+              <button type="button" role="tab" aria-selected="false" data-h="europe" onclick="setHub('europe')" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white">Rotterdam</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-8 hud-glass rounded-3xl p-4 sm:p-6 flex items-center">
+              <svg viewBox="0 0 820 300" class="w-full h-auto" role="img" aria-label="Dark shipping radar connecting Halol GIDC to domestic and global hubs">
+                <g fill="#1E293B" opacity="0.8">
+                  <path d="M40 50 L165 40 L195 90 L165 145 L110 165 L50 115 Z" />
+                  <path d="M215 100 L340 85 L365 145 L330 220 L265 240 L205 180 Z" />
+                  <path d="M380 55 L650 45 L735 110 L700 190 L595 170 L490 190 L420 140 Z" />
+                  <path d="M475 155 L555 155 L575 215 L525 275 L470 220 Z" fill="#334155" />
+                </g>
+                <g fill="none" stroke="#3B82F6" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.85">
+                  <path d="M505 185 Q 320 100 140 95" />
+                  <path d="M505 185 Q 425 160 375 162" />
+                  <path d="M505 185 Q 490 178 476 184" />
+                  <path d="M505 185 Q 505 206 502 216" />
+                  <path d="M505 185 Q 518 158 530 142" />
+                  <path d="M505 185 Q 528 220 526 248" />
+                </g>
+                <g class="cursor-pointer" onclick="setHub('europe')"><circle cx="140" cy="95" r="5" fill="#60A5FA" /><text x="140" y="79" text-anchor="middle" font-size="12" fill="#E2E8F0">Rotterdam</text></g>
+                <g class="cursor-pointer" onclick="setHub('dubai')"><circle cx="375" cy="162" r="5" fill="#60A5FA" /><text x="366" y="148" text-anchor="end" font-size="12" fill="#E2E8F0">Jebel Ali</text></g>
+                <g class="cursor-pointer" onclick="setHub('mundra')"><circle cx="476" cy="184" r="5" fill="#D98A6C" /><text x="466" y="197" text-anchor="end" font-size="11" fill="#FDBA9B">Mundra</text></g>
+                <g class="cursor-pointer" onclick="setHub('jnpt')"><circle cx="502" cy="216" r="5" fill="#D98A6C" /><text x="492" y="229" text-anchor="end" font-size="11" fill="#FDBA9B">JNPT</text></g>
+                <g class="cursor-pointer" onclick="setHub('delhi')"><circle cx="530" cy="142" r="5" fill="#60A5FA" /><text x="542" y="146" font-size="11" fill="#E2E8F0">Delhi-NCR</text></g>
+                <g class="cursor-pointer" onclick="setHub('chennai')"><circle cx="526" cy="248" r="5" fill="#60A5FA" /><text x="538" y="252" font-size="11" fill="#E2E8F0">Chennai</text></g>
+                <g class="cursor-pointer" onclick="setHub('halol')">
+                  <circle cx="505" cy="185" r="10" fill="#3B82F6" class="radar-beacon" />
+                  <circle cx="505" cy="185" r="7" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2" />
+                  <text x="522" y="189" font-size="12" font-weight="700" fill="#FFFFFF">Halol HQ</text>
+                </g>
+              </svg>
+            </div>
+            <aside class="lg:col-span-4 hud-glass rounded-3xl p-7 flex flex-col justify-between gap-6" aria-live="polite">
+              <div class="space-y-3">
+                <p id="hubKind" class="font-mono text-xs text-sky-300">Manufacturing headquarters</p>
+                <h3 id="hubName" class="text-2xl font-bold text-white">Halol GIDC, Gujarat</h3>
+                <p id="hubCopy" class="text-sm text-slate-300 leading-relaxed">Plot No. 814, Savli–Halol Road. Multi-layer extrusion towers, VCI converting, ASTM lab, and ISPM-15 kiln.</p>
+              </div>
+              <dl class="pt-4 border-t border-white/10 grid grid-cols-2 gap-4 text-sm">
+                <div><dt class="text-xs text-slate-400">Transit</dt><dd id="hubEta" class="mt-0.5 font-mono text-emerald-300 tabular">24–48 hrs</dd></div>
+                <div><dt class="text-xs text-slate-400">Mode</dt><dd id="hubMode" class="mt-0.5 text-white">Direct truckload</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. OPERATING COMMITMENTS SLIDER (from index3.html & index2.html) -->
+      <section class="py-20 bg-stage-2 border-b border-white/10">
+        <div class="max-w-[1360px] mx-auto px-5 sm:px-8 space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-mono text-bronze mb-2">Improvised from index3.html &amp; index2.html</p>
+              <h2 class="f-h2 text-white">Operating commitments</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="moveGoal(-1)" class="px-4 py-2 rounded-xl hud-glass text-sm text-white hover:border-cobalt-glow/60">Prev</button>
+              <span id="gCount" class="font-mono text-xs text-slate-300 tabular">1 / 3</span>
+              <button type="button" onclick="moveGoal(1)" class="px-4 py-2 rounded-xl hud-glass text-sm text-white hover:border-cobalt-glow/60">Next</button>
+            </div>
+          </div>
+
+          <div class="hud-glass rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12" aria-live="polite">
+            <div class="lg:col-span-6 aspect-[16/10] bg-stage">
+              <img id="gImg" src="assets/stretch_rolls.jpg" alt="Industrial stretch wrap rolls" class="w-full h-full object-cover" width="1200" height="896" loading="lazy" />
+            </div>
+            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between gap-6">
+              <div class="space-y-4">
+                <h3 id="gTitle" class="text-2xl sm:text-3xl font-bold text-white">Built for long-term supply</h3>
+                <p id="gBody" class="f-body text-slate-300">We favor multi-year manufacturing partnerships over spot trading—keeping a 60-day virgin polymer buffer and uniform thickness across batches since 2009.</p>
+              </div>
+              <p id="gMeta" class="pt-4 border-t border-white/10 text-sm font-mono text-bronze">Mr.&nbsp;Yogesh Patel · India 5000 Best MSME (2023)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /#page-archive -->
+
+
+    <!-- =======================================================================
+         SHARED INQUIRY SECTION (High-contrast daylight card for fast conversion)
+         ======================================================================= -->
+    <section id="inquiry" class="py-20 lg:py-24 bg-ice text-slate-900">
+      <div class="max-w-[1360px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+        <div class="lg:col-span-5 space-y-6">
+          <p class="text-xs font-mono text-cobalt font-semibold">Direct Halol plant desk</p>
+          <h2 class="f-h2 text-slate-900">Request quote or sample roll</h2>
+          <p class="f-body text-slate-600">Share your gauge, bag size, or pallet load rating. Our engineering desk replies with pricing, MOQ, and ASTM sheets within one business day.</p>
+          <dl class="space-y-4 pt-4 border-t border-slate-200 text-sm">
+            <div><dt class="text-xs text-slate-500">Plant &amp; office</dt><dd class="mt-1 font-medium text-slate-900">Plot No.&nbsp;814, GIDC Estate, Savli–Halol Road, Halol, Panchmahal, Gujarat – 389350, India</dd></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><dt class="text-xs text-slate-500">Phone</dt><dd class="mt-1 font-medium tabular"><a href="tel:+918128539646" class="text-cobalt hover:underline block"><bdi>+91&nbsp;81285&nbsp;39646</bdi></a><a href="tel:+918047627858" class="text-slate-700 hover:text-cobalt block"><bdi>+91&nbsp;80476&nbsp;27858</bdi></a></dd></div>
+              <div><dt class="text-xs text-slate-500">Email</dt><dd class="mt-1 font-medium"><a href="mailto:admin@dimplebags.com" class="text-cobalt hover:underline wrap-id">admin@dimplebags.com</a></dd></div>
+            </div>
+          </dl>
+        </div>
+
+        <form id="rfqForm" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-7 sm:p-10 shadow-xl shadow-slate-900/5 space-y-5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="fName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full name</label>
+              <input id="fName" type="text" required autocomplete="name" placeholder="Rajesh Sharma" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none" />
+            </div>
+            <div>
+              <label for="fCompany" class="block text-xs font-semibold text-slate-700 mb-1.5">Company</label>
+              <input id="fCompany" type="text" required autocomplete="organization" placeholder="Company name" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none" />
+            </div>
+            <div>
+              <label for="fPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">Phone</label>
+              <input id="fPhone" type="tel" required autocomplete="tel" placeholder="+91 98000 00000" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm tabular focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none" />
+            </div>
+            <div>
+              <label for="fEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Work email</label>
+              <input id="fEmail" type="email" required autocomplete="email" placeholder="procurement@company.com" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none" />
+            </div>
+            <div>
+              <label for="fProduct" class="block text-xs font-semibold text-slate-700 mb-1.5">Product line</label>
+              <select id="fProduct" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none">
+                <option value="LDPE Stretch Wrap Film">LDPE Stretch Wrap Film</option>
+                <option value="VCI Anti-Corrosion Bags & Rolls">VCI Anti-Corrosion Bags &amp; Rolls</option>
+                <option value="Heavy LD Liner Bags">Heavy LD Liner Bags &amp; Sheets</option>
+                <option value="ISPM-15 Wooden Pallets & Crates">ISPM-15 Wooden Pallets &amp; Crates</option>
+                <option value="Agricultural Mulching Film">Agricultural Mulching Film</option>
+                <option value="Corrugated Boxes & Mono-Cartons">Corrugated Boxes &amp; Mono-Cartons</option>
+              </select>
+            </div>
+            <div>
+              <label for="fSpec" class="block text-xs font-semibold text-slate-700 mb-1.5">Gauge, load or quantity</label>
+              <input id="fSpec" type="text" placeholder="23 μm · 5 MT / month" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="fNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes or destination port</label>
+            <textarea id="fNotes" rows="3" placeholder="Roll width, bag dimensions, sea-export duration…" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 text-base sm:text-sm focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 outline-none"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="submit" class="px-6 py-3 rounded-xl bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold shadow-lg shadow-cobalt/25 transition-colors">Send inquiry</button>
+            <button type="button" onclick="sendWhatsApp()" class="px-6 py-3 rounded-xl border border-slate-300 hover:border-cobalt hover:text-cobalt text-slate-800 text-sm font-medium transition-colors">Send via WhatsApp</button>
+          </div>
+          <p id="formMsg" class="hidden text-sm rounded-xl p-3.5 border" role="status" aria-live="polite"></p>
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="bg-stage border-t border-white/10 py-12 text-sm text-slate-400">
+    <div class="max-w-[1360px] mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex flex-wrap items-center gap-5">
+        <span class="bg-white rounded-lg px-2.5 py-1.5 inline-flex"><img src="assets/dimple_logo_user.png" alt="Dimple Bags &amp; Synthetics" class="h-8 w-auto object-contain" /></span>
+        <span>&copy;&nbsp;2009–2026 Dimple Bags &amp; Synthetics Pvt.&nbsp;Ltd.</span>
+        <span class="font-mono text-xs tabular">CIN U25202GJ2008PTC053075</span>
+      </div>
+      <div class="flex flex-wrap gap-5">
+        <button type="button" onclick="openPage('overview', true)" class="hover:text-white transition-colors">3D Showcase</button>
+        <button type="button" onclick="openPage('archive', true)" class="hover:text-white transition-colors">Tools &amp; Classics</button>
+        <a href="https://dimplebags.in/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">dimplebags.in</a>
+        <a href="mailto:admin@dimplebags.com" class="hover:text-white transition-colors wrap-id">admin@dimplebags.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       TDS GLASS MODAL
+       ========================================================================= -->
+  <div id="tdsModal" class="modal-wrap fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tdsTitle">
+    <div class="bg-stage-2 border border-white/15 rounded-3xl max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <p id="tdsSub" class="font-mono text-xs text-sky-300"></p>
+          <h3 id="tdsTitle" class="text-xl font-bold text-white mt-1">Technical Data Sheet</h3>
+        </div>
+        <button id="tdsClose" type="button" onclick="closeTds()" class="px-3 py-1.5 rounded-lg border border-white/15 text-xs text-slate-200 hover:text-white">Close</button>
+      </div>
+      <table class="w-full text-left border-collapse text-sm">
+        <thead><tr class="border-b border-white/15 text-xs text-slate-400"><th class="py-2 pr-3 font-medium">Property</th><th class="py-2 pr-3 font-medium">Standard</th><th class="py-2 font-medium text-right">Value</th></tr></thead>
+        <tbody id="tdsBody" class="divide-y divide-white/10"></tbody>
+      </table>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeTds()" class="px-4 py-2 rounded-xl border border-white/15 text-sm text-slate-300 hover:text-white">Close</button>
+        <button type="button" onclick="closeTds(); sendCalcToQuote();" class="px-4 py-2 rounded-xl bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold">Add to quote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       THREE.JS PROCEDURAL 3D ENGINE + INTERACTIVE APP LOGIC
+       ========================================================================= -->
+  <script>
+    /* 1. PAGE SWITCHING */
+    function openPage(name, pushHash) {
+      const isOverview = name === 'overview';
+      document.getElementById('page-overview').classList.toggle('is-open', isOverview);
+      document.getElementById('page-archive').classList.toggle('is-open', !isOverview);
+
+      const t1 = document.getElementById('tab-overview');
+      const t2 = document.getElementById('tab-archive');
+      t1.setAttribute('aria-selected', String(isOverview));
+      t2.setAttribute('aria-selected', String(!isOverview));
+      t1.className = isOverview ? 'px-4 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors bg-cobalt text-white' : 'px-4 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors text-slate-300 hover:text-white';
+      t2.className = !isOverview ? 'px-4 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors bg-cobalt text-white' : 'px-4 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors text-slate-300 hover:text-white';
+
+      const m1 = document.getElementById('mtab-overview');
+      const m2 = document.getElementById('mtab-archive');
+      m1.className = isOverview ? 'py-2.5 rounded-xl text-sm font-semibold bg-cobalt text-white' : 'py-2.5 rounded-xl text-sm font-medium bg-white/5 text-slate-200 border border-white/10';
+      m2.className = !isOverview ? 'py-2.5 rounded-xl text-sm font-semibold bg-cobalt text-white' : 'py-2.5 rounded-xl text-sm font-medium bg-white/5 text-slate-200 border border-white/10';
+
+      if (pushHash) {
+        history.replaceState(null, '', isOverview ? '#showcase-3d' : '#tools-classics');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (isOverview && window.__resize3D) setTimeout(window.__resize3D, 80);
+    }
+
+    /* 2. MOBILE MENU */
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    const mOpen = document.getElementById('mOpen');
+    const mClose = document.getElementById('mClose');
+    function closeMenu() {
+      mobileNav.classList.add('hidden');
+      mOpen.classList.remove('hidden');
+      mClose.classList.add('hidden');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+    menuBtn.addEventListener('click', () => {
+      const opening = mobileNav.classList.contains('hidden');
+      mobileNav.classList.toggle('hidden', !opening);
+      mOpen.classList.toggle('hidden', opening);
+      mClose.classList.toggle('hidden', !opening);
+      menuBtn.setAttribute('aria-expanded', String(opening));
+    });
+
+    /* 3. CURSOR-REACTIVE 3D TILT CARDS */
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          const rx = (0.5 - y) * 9;
+          const ry = (x - 0.5) * 11;
+          card.style.setProperty('--mx', `${x * 100}%`);
+          card.style.setProperty('--my', `${y * 100}%`);
+          card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+      });
+    }
+
+    /* 4. CSS 3D ISOMETRIC LAYER SPREAD */
+    function updateLayerSpread(val) {
+      document.getElementById('spreadOut').textContent = `${val} mm`;
+      document.getElementById('isoStack').style.setProperty('--spread', `${val}px`);
+    }
+
+    /* 5. PROCEDURAL THREE.JS 3D HERO SCENE */
+    const modelMeta = {
+      stretch: { name: 'LDPE Stretch Roll', spec: '23 μm · 300% pre-stretch' },
+      vci:     { name: 'VCI Anti-Corrosion Coil', spec: '100 μm · 24-month dry shield' },
+      pallet:  { name: 'ISPM-15 Timber Pallet', spec: 'IPPC IN-814-HT · 3,000 kg' },
+      layers:  { name: 'A/B/C Co-Ex Film Stack', spec: '3-layer virgin LLDPE core' }
+    };
+
+    let activeModelKey = 'stretch';
+    let switch3DCallback = null;
+
+    function set3DModel(key) {
+      activeModelKey = key;
+      const m = modelMeta[key];
+      if (m) {
+        document.getElementById('hudModelName').textContent = m.name;
+        document.getElementById('hudModelSpec').textContent = m.spec;
+      }
+      document.querySelectorAll('.model-btn').forEach(btn => {
+        const active = btn.dataset.model === key;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'model-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cobalt text-white shadow-lg shadow-cobalt/40 transition-colors'
+          : 'model-btn px-3.5 py-2 rounded-xl text-xs font-medium hud-glass text-slate-200 hover:text-white transition-colors';
+      });
+      if (switch3DCallback) switch3DCallback(key);
+    }
+
+    function inspectInHero(key) {
+      openPage('overview', true);
+      set3DModel(key);
+    }
+
+    function init3DStage() {
+      const container = document.getElementById('webglStage');
+      const fallback = document.getElementById('webglFallback');
+      if (!container || typeof window.THREE === 'undefined') {
+        if (fallback) fallback.classList.remove('hidden');
+        return;
+      }
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        if (fallback) fallback.classList.remove('hidden');
+        return;
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+      camera.position.set(0, 1.15, 6.2);
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      container.appendChild(renderer.domElement);
+
+      // Studio lighting harmonized with Dimple logo (cobalt blue + horse bronze rim + crisp white key)
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.55));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      keyLight.position.set(5, 6, 5);
+      scene.add(keyLight);
+
+      const cobaltRim = new THREE.PointLight(0x3b82f6, 18, 18);
+      cobaltRim.position.set(-4.2, 2.2, 2.4);
+      scene.add(cobaltRim);
+
+      const bronzeRim = new THREE.PointLight(0xb86b4b, 14, 18);
+      bronzeRim.position.set(4.0, -1.8, 3.0);
+      scene.add(bronzeRim);
+
+      const heroGroup = new THREE.Group();
+      scene.add(heroGroup);
+
+      // Helper: procedural film striation bump texture
+      function makeFilmTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#888';
+        ctx.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 3) {
+          const v = 110 + Math.floor(Math.sin(y * 0.45) * 35 + Math.random() * 18);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(0, y, 256, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      const filmBump = makeFilmTexture();
+
+      // Model 1: Stretch Film Roll
+      const stretchGroup = new THREE.Group();
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0x9c6644, roughness: 0.85, metalness: 0.05 });
+      const coreOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 3.15, 48, 1, true), coreMat);
+      const coreInner = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.16, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x4a2f1d, side: THREE.BackSide, roughness: 0.9 }));
+      const coreCapT = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 48), coreMat);
+      coreCapT.rotation.x = -Math.PI / 2; coreCapT.position.y = 1.575;
+      const coreCapB = coreCapT.clone(); coreCapB.rotation.x = Math.PI / 2; coreCapB.position.y = -1.575;
+
+      const wrapMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe6f0ff,
+        metalness: 0.08,
+        roughness: 0.14,
+        transmission: 0.55,
+        transparent: true,
+        opacity: 0.86,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        bumpMap: filmBump,
+        bumpScale: 0.025
+      });
+      const wrapCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.72, 64), wrapMat);
+      const innerRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 2.7, 48), new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.55 }));
+
+      // Measuring die-ring calipers orbiting the roll
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.85, roughness: 0.22, emissive: 0x1657a8, emissiveIntensity: 0.35 });
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.022, 16, 96), ringMat);
+      ring1.rotation.x = Math.PI / 2.25;
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.015, 16, 96), new THREE.MeshStandardMaterial({ color: 0xb86b4b, metalness: 0.9, roughness: 0.25 }));
+      ring2.rotation.x = Math.PI / 1.7;
+      ring2.rotation.y = Math.PI / 6;
+
+      stretchGroup.add(coreOuter, coreInner, coreCapT, coreCapB, innerRoll, wrapCyl, ring1, ring2);
+      stretchGroup.rotation.z = 0.24;
+
+      // Model 2: VCI Anti-Corrosion Coil
+      const vciGroup = new THREE.Group();
+      const steelCoil = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.82, 0.82, 2.2, 64),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.95, roughness: 0.18, bumpMap: filmBump, bumpScale: 0.03 })
+      );
+      const steelHole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.36, 2.24, 48),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
+      );
+      const vciShroud = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.06, 1.06, 2.55, 64),
+        new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.44, roughness: 0.12, metalness: 0.15, clearcoat: 1, emissive: 0x1657a8, emissiveIntensity: 0.25 })
+      );
+      const shieldRing = new THREE.Mesh(new THREE.TorusGeometry(1.68, 0.025, 16, 96), ringMat);
+      shieldRing.rotation.x = Math.PI / 2;
+      vciGroup.add(steelCoil, steelHole, vciShroud, shieldRing);
+      vciGroup.rotation.x = 0.48;
+      vciGroup.rotation.z = -0.35;
+
+      // Model 3: ISPM-15 Timber Pallet
+      const palletGroup = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0xc89968, roughness: 0.82, metalness: 0.04 });
+      const stampMat = new THREE.MeshStandardMaterial({ color: 0x82422e, roughness: 0.78 });
+      // Top planks
+      for (let i = -2; i <= 2; i++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 0.38), woodMat);
+        plank.position.set(0, 0.34, i * 0.46);
+        palletGroup.add(plank);
+      }
+      // Bottom runner boards
+      for (let i = -1; i <= 1; i++) {
+        const runner = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 0.3), woodMat);
+        runner.position.set(0, -0.34, i * 0.92);
+        palletGroup.add(runner);
+      }
+      // 9 structural blocks (outer stamped in bronze tone)
+      for (let x = -1; x <= 1; x++) {
+        for (let z = -1; z <= 1; z++) {
+          const isStamp = x === 1 && z === 1;
+          const block = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.34), isStamp ? stampMat : woodMat);
+          block.position.set(x * 1.15, 0, z * 0.92);
+          palletGroup.add(block);
+        }
+      }
+      // Translucent stretch hood silhouette floating above pallet
+      const cargo = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.05, 1.85),
+        new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.16, roughness: 0.2, clearcoat: 1, wireframe: false })
+      );
+      cargo.position.y = 0.95;
+      const cargoWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(2.42, 1.06, 1.86)),
+        new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.65 })
+      );
+      cargoWire.position.y = 0.95;
+      palletGroup.add(cargo, cargoWire);
+      palletGroup.position.y = -0.25;
+      palletGroup.rotation.set(0.35, -0.55, 0);
+
+      // Model 4: Co-Ex Exploded 3-Layer Film Stack
+      const layersGroup = new THREE.Group();
+      const mkLayer = (y, col, op) => {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 0.09, 2.0),
+          new THREE.MeshPhysicalMaterial({ color: col, transparent: true, opacity: op, roughness: 0.12, metalness: 0.18, clearcoat: 1 })
+        );
+        mesh.position.y = y;
+        const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.82, 0.1, 2.02)), new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.5 }));
+        mesh.add(edge);
+        return mesh;
+      };
+      const lA = mkLayer(0.95, 0x3b82f6, 0.62);
+      const lB = mkLayer(0, 0xcbd5e1, 0.42);
+      const lC = mkLayer(-0.95, 0x9e583d, 0.62);
+      layersGroup.add(lA, lB, lC);
+      layersGroup.rotation.set(0.38, -0.5, 0.08);
+
+      const models = { stretch: stretchGroup, vci: vciGroup, pallet: palletGroup, layers: layersGroup };
+      Object.values(models).forEach(g => heroGroup.add(g));
+
+      // Floating resin pellets in studio depth
+      const pCount = 90;
+      const pGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 11;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 7;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1.2;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.055, transparent: true, opacity: 0.55 }));
+      scene.add(particles);
+
+      function showModel(key) {
+        Object.entries(models).forEach(([k, g]) => { g.visible = k === key; });
+      }
+      showModel(activeModelKey);
+      switch3DCallback = showModel;
+
+      // Drag-to-orbit + smooth pointer inertia
+      let dragging = false, prevX = 0, prevY = 0;
+      let targetRotY = 0, targetRotX = 0, currentRotY = 0, currentRotX = 0;
+      const el = renderer.domElement;
+
+      el.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        targetRotY += (e.clientX - prevX) * 0.008;
+        targetRotX = Math.max(-0.9, Math.min(0.9, targetRotX + (e.clientY - prevY) * 0.006));
+        prevX = e.clientX; prevY = e.clientY;
+      });
+
+      window.__resize3D = () => {
+        const w = container.clientWidth;
+        const h = Math.max(container.clientHeight, 1);
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', window.__resize3D);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        if (!dragging && !reduceMotion) targetRotY += 0.0038;
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+        currentRotX += (targetRotX - currentRotX) * 0.08;
+
+        heroGroup.rotation.y = currentRotY;
+        heroGroup.rotation.x = currentRotX;
+        if (!reduceMotion) {
+          heroGroup.position.y = Math.sin(t * 1.1) * 0.1;
+          ring1.rotation.z = t * 0.35;
+          ring2.rotation.z = -t * 0.25;
+          shieldRing.rotation.z = t * 0.4;
+          lA.position.y = 0.85 + Math.sin(t * 1.4) * 0.12;
+          lC.position.y = -0.85 - Math.sin(t * 1.4) * 0.12;
+          particles.rotation.y = t * 0.03;
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    window.addEventListener('load', init3DStage);
+
+    /* 6. CALCULATOR & TDS MODAL */
+    const calcs = {
+      stretch: {
+        title: 'Machine & manual high-yield stretch wrap',
+        desc: 'Multi-layer co-extruded film engineered for high elongation and puncture resistance during palletized freight.',
+        label: 'Film thickness (gauge)', min: 12, max: 50, def: 23, unit: 'μm',
+        minTxt: '12 μm (light duty)', maxTxt: '50 μm (heavy industrial)',
+        m1: '12–50 μm', m2: '> 38 MPa', m3: 'ASTM D882 / D1709',
+        resin: 'Virgin octene LLDPE', width: '250–1,500 mm', core: '76 mm paperboard', lead: '48 hrs JIT',
+        product: 'LDPE Stretch Wrap Film',
+        rows: [
+          ['Tensile strength (MD)', 'ASTM D882', '42.5 MPa'],
+          ['Tensile strength (TD)', 'ASTM D882', '36.8 MPa'],
+          ['Elongation at break', 'ASTM D882', '480%–550%'],
+          ['Dart drop impact', 'ASTM D1709', '185 g / 50 μm'],
+          ['Tear resistance (MD)', 'ASTM D1922', '290 g/mil'],
+          ['Cling value', 'ASTM D5458', '140 g/cm²']
+        ]
+      },
+      vci: {
+        title: 'Molecular VCI ferrous & non-ferrous films',
+        desc: 'Nitrite-free vapor phase inhibitors release a dry protective barrier onto enclosed metal surfaces.',
+        label: 'Barrier thickness', min: 50, max: 180, def: 100, unit: 'μm',
+        minTxt: '50 μm (short transit)', maxTxt: '180 μm (ocean transit)',
+        m1: '50–180 μm', m2: '> 28 MPa', m3: 'DIN 51360 / NACE',
+        resin: 'LDPE + nitrite-free VCI', width: 'Up to 2,000 mm', core: '76 mm sealed core', lead: '3–5 days',
+        product: 'VCI Anti-Corrosion Bags & Rolls',
+        rows: [
+          ['Vapor inhibiting ability', 'NACE TM0208', 'Grade 3 Pass'],
+          ['Protection window', 'DIN 51360', 'Up to 24 months'],
+          ['Nitrites / heavy metals', 'RoHS / REACH', 'None'],
+          ['WVTR moisture rate', 'ASTM F1249', '< 1.2 g/m²/24hr'],
+          ['Tensile strength', 'ASTM D882', '31.2 MPa']
+        ]
+      },
+      liner: {
+        title: 'Heavy-duty IBC & drum liners',
+        desc: 'Heavy-gauge tubing and flat liners resisting chemical weeping, moisture ingress, and stacking punctures.',
+        label: 'Liner gauge', min: 40, max: 250, def: 125, unit: 'μm',
+        minTxt: '40 μm (dust cover)', maxTxt: '250 μm (chemical IBC)',
+        m1: '40–250 μm', m2: '> 450 g dart', m3: 'IS 2508 / D1922',
+        resin: 'HM-HDPE & virgin LDPE', width: 'Layflat to 2,400 mm', core: 'Carton / roll', lead: '48–72 hrs',
+        product: 'Heavy LD Liner Bags',
+        rows: [
+          ['Dart drop impact', 'ASTM D1709', '> 520 g'],
+          ['Pinhole porosity', 'IS 2508', 'Zero leakage'],
+          ['Tear resistance (TD)', 'ASTM D1922', '680 g/mil'],
+          ['Bottom seal strength', 'ASTM F88', '> 28 N/15 mm'],
+          ['Chemical resistance', 'ASTM D543', 'Acids & alkalis']
+        ]
+      },
+      pallets: {
+        title: 'ISPM-15 pine & hardwood pallets',
+        desc: 'Kiln-dried timber heat-treated to 56 °C core temperature for 30+ minutes for global export customs.',
+        label: 'Dynamic load rating', min: 500, max: 3000, def: 1500, unit: 'kg',
+        minTxt: '500 kg (air cargo)', maxTxt: '3,000 kg (machinery)',
+        m1: '56 °C kiln', m2: '4,500 kg static', m3: 'IPPC IN-814-HT',
+        resin: 'Pine / hardwood', width: '1200×1000 / custom', core: 'IN-814-HT stamp', lead: 'Direct truckload',
+        product: 'ISPM-15 Wooden Pallets & Crates',
+        rows: [
+          ['Heat treatment', 'ISPM-15 / IPPC', '56 °C, 30+ min'],
+          ['Registered stamp', 'Plant Protection India', 'IN-814-HT'],
+          ['Moisture content', 'ASTM D4442', '< 18%'],
+          ['Static load', 'ISO 8611', '4,500 kg'],
+          ['Dynamic rating', 'ISO 8611', '2,000 kg SWL']
+        ]
+      }
+    };
+
+    let activeCalc = 'stretch';
+    function setCalc(key) {
+      activeCalc = key;
+      const c = calcs[key];
+      if (!c) return;
+      document.querySelectorAll('.calc-tab').forEach(b => {
+        const on = b.id === `calc-${key}`;
+        b.setAttribute('aria-selected', String(on));
+        b.className = on
+          ? 'calc-tab px-4 py-2 rounded-xl text-sm font-semibold bg-cobalt text-white transition-colors'
+          : 'calc-tab px-4 py-2 rounded-xl text-sm font-medium hud-glass text-slate-300 hover:text-white transition-colors';
+      });
+      document.getElementById('calcTitle').textContent = c.title;
+      document.getElementById('calcDesc').textContent = c.desc;
+      document.getElementById('calcLabel').textContent = c.label;
+      document.getElementById('calcMin').textContent = c.minTxt;
+      document.getElementById('calcMax').textContent = c.maxTxt;
+      document.getElementById('calcM1').textContent = c.m1;
+      document.getElementById('calcM2').textContent = c.m2;
+      document.getElementById('calcM3').textContent = c.m3;
+      document.getElementById('calcResin').textContent = c.resin;
+      document.getElementById('calcWidth').textContent = c.width;
+      document.getElementById('calcCore').textContent = c.core;
+      document.getElementById('calcLead').textContent = c.lead;
+      const s = document.getElementById('calcSlider');
+      s.min = c.min; s.max = c.max; s.value = c.def;
+      renderCalc(c.def);
+    }
+
+    function openCalc(key) {
+      openPage('archive', true);
+      setCalc(key);
+      setTimeout(() => document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' }), 80);
+    }
+
+    function renderCalc(val) {
+      const n = Number(val);
+      const c = calcs[activeCalc];
+      document.getElementById('calcOut').textContent = `${n.toLocaleString()} ${c.unit}`;
+      const el = document.getElementById('calcResult');
+      if (activeCalc === 'stretch') el.textContent = `~${(1000 / (n * 0.92)).toFixed(1)} m² / kg`;
+      else if (activeCalc === 'vci') el.textContent = `${n} μm barrier`;
+      else if (activeCalc === 'liner') el.textContent = `> ${Math.round(n * 3.5)} g dart`;
+      else el.textContent = `${n.toLocaleString()} kg load`;
+    }
+
+    function prefillProduct(val) {
+      document.getElementById('fProduct').value = val;
+      document.getElementById('inquiry').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('fName').focus({ preventScroll: true }), 420);
+    }
+
+    function sendCalcToQuote() {
+      const c = calcs[activeCalc];
+      const val = document.getElementById('calcSlider').value;
+      document.getElementById('fProduct').value = c.product;
+      document.getElementById('fSpec').value = `${val} ${c.unit}`;
+      document.getElementById('fNotes').value = `Configured via 3D showcase calculator: ${c.title} (${val} ${c.unit}).`;
+      document.getElementById('inquiry').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('fName').focus({ preventScroll: true }), 420);
+    }
+
+    /* 7. TDS MODAL */
+    let lastFocus = null;
+    function openTds() {
+      const c = calcs[activeCalc];
+      lastFocus = document.activeElement;
+      document.getElementById('tdsSub').textContent = c.m3;
+      document.getElementById('tdsTitle').textContent = c.title;
+      document.getElementById('tdsBody').innerHTML = c.rows.map(r => `
+        <tr>
+          <td class="py-2.5 pr-3 text-slate-200">${r[0]}</td>
+          <td class="py-2.5 pr-3 font-mono text-xs text-slate-400">${r[1]}</td>
+          <td class="py-2.5 font-mono text-xs font-semibold text-sky-300 text-right tabular">${r[2]}</td>
+        </tr>
+      `).join('');
+      document.getElementById('tdsModal').classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('tdsClose').focus();
+    }
+    function closeTds() {
+      document.getElementById('tdsModal').classList.remove('is-open');
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    }
+    document.getElementById('tdsModal').addEventListener('click', (e) => { if (e.target.id === 'tdsModal') closeTds(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('tdsModal').classList.contains('is-open')) closeTds(); });
+
+    /* 8. COST INDEX */
+    function setCostMode(mode) {
+      const on = mode === 'dimple';
+      document.getElementById('costDimple').className = on ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-cobalt text-white transition-colors' : 'px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition-colors';
+      document.getElementById('costConv').className = !on ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-600 text-white transition-colors' : 'px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition-colors';
+      const vals = on ? [72, 64, 82, 78] : [100, 100, 100, 100];
+      const lbls = on ? ['(-28%)', '(-36%)', '(-18%)', '(-22%)'] : ['(baseline)', '(baseline)', '(baseline)', '(baseline)'];
+      vals.forEach((v, i) => {
+        const bar = document.getElementById(`cBar${i + 1}`);
+        bar.style.width = `${v}%`;
+        bar.style.background = on ? 'linear-gradient(90deg, #1657A8, #3B82F6)' : '#64748B';
+        document.getElementById(`cVal${i + 1}`).textContent = `${v} ${lbls[i]}`;
+      });
+      document.getElementById('costNote').textContent = on
+        ? 'Weighted estimate: ~26% lower landed cost per pallet.'
+        : 'Baseline index of 100 represents conventional single-layer film bought via traders.';
+    }
+
+    /* 9. SUPPLY RADAR */
+    const hubs = {
+      halol: { kind: 'Manufacturing headquarters', name: 'Halol GIDC, Gujarat', copy: 'Plot No. 814, Savli–Halol Road. Multi-layer extrusion towers, VCI converting, ASTM lab, and ISPM-15 kiln.', eta: '24–48 hrs', mode: 'Direct truckload' },
+      mundra: { kind: 'Export seaport', name: 'Mundra & Kandla Ports', copy: 'Highway corridor to Gujarat deep-sea container terminals serving global sailings.', eta: '~8 hrs', mode: '20 / 40 ft FCL' },
+      jnpt: { kind: 'Export seaport', name: 'JNPT (Nhava Sheva), Mumbai', copy: 'Overnight container dispatch for East Africa, Europe, and Asia-Pacific export buyers.', eta: 'Overnight', mode: 'Sealed container' },
+      delhi: { kind: 'Domestic belt', name: 'Delhi-NCR Corridor', copy: 'Scheduled replenishment for automotive and FMCG plants across NCR.', eta: '36–48 hrs', mode: 'Scheduled fleet' },
+      chennai: { kind: 'Domestic belt', name: 'Chennai & Bengaluru', copy: 'VCI anti-corrosion liners and high-tensile wrap for southern engineering hubs.', eta: '3–4 days', mode: 'Express freight' },
+      dubai: { kind: 'GCC export', name: 'Jebel Ali Hub (UAE)', copy: 'Containerized VCI films and liners supplying UAE, Saudi Arabia, Oman, and Qatar.', eta: 'Sea freight', mode: 'ISPM-15 palletized' },
+      europe: { kind: 'European export', name: 'Rotterdam & Hamburg (EU)', copy: 'RoHS and REACH compliant wraps and stamped timber crates for EU machinery.', eta: 'Sea freight', mode: 'Customs-cleared FCL' }
+    };
+    function setHub(key) {
+      const h = hubs[key]; if (!h) return;
+      document.querySelectorAll('.hub-tab').forEach(b => {
+        const on = b.dataset.h === key;
+        b.setAttribute('aria-selected', String(on));
+        b.className = on ? 'hub-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-cobalt text-white' : 'hub-tab px-3 py-1.5 rounded-lg text-xs font-medium hud-glass text-slate-300 hover:text-white';
+      });
+      document.getElementById('hubKind').textContent = h.kind;
+      document.getElementById('hubName').textContent = h.name;
+      document.getElementById('hubCopy').textContent = h.copy;
+      document.getElementById('hubEta').textContent = h.eta;
+      document.getElementById('hubMode').textContent = h.mode;
+    }
+
+    /* 10. COMMITMENTS SLIDER */
+    const goals = [
+      { title: 'Built for long-term supply', body: 'We favor multi-year manufacturing partnerships over spot trading—keeping a 60-day virgin polymer buffer and uniform thickness across batches since 2009.', meta: 'Mr.\u00a0Yogesh Patel · India 5000 Best MSME (2023)', img: 'assets/stretch_rolls.jpg', alt: 'Industrial stretch wrap rolls' },
+      { title: 'Batch-level lab verification', body: 'Every extrusion run is logged for dart drop impact (ASTM D1709), tensile elongation (ASTM D882), and gauge uniformity before clearing dispatch.', meta: 'ISO 9001:2015 · Mill test certificate issued', img: 'assets/vci_liners.jpg', alt: 'VCI anti-corrosion bags and liner film' },
+      { title: 'Less plastic per pallet', body: 'Downgauged co-extruded resins carry equivalent holding force at thinner micron ratings—cutting film mass per shipment while staying 100% recyclable.', meta: 'RoHS & REACH · Heavy-metal free', img: 'assets/wooden_pallets.jpg', alt: 'ISPM-15 export pallets and crates' }
+    ];
+    let gIdx = 0;
+    function moveGoal(step) {
+      gIdx = (gIdx + step + goals.length) % goals.length;
+      const g = goals[gIdx];
+      document.getElementById('gCount').textContent = `${gIdx + 1} / ${goals.length}`;
+      document.getElementById('gTitle').textContent = g.title;
+      document.getElementById('gBody').textContent = g.body;
+      document.getElementById('gMeta').textContent = g.meta;
+      const img = document.getElementById('gImg'); img.src = g.img; img.alt = g.alt;
+    }
+
+    /* 11. QUOTE FORM */
+    document.getElementById('rfqForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('formMsg');
+      const name = document.getElementById('fName').value.trim();
+      const company = document.getElementById('fCompany').value.trim();
+      const phone = document.getElementById('fPhone').value.trim();
+      const email = document.getElementById('fEmail').value.trim();
+      const product = document.getElementById('fProduct').value;
+      if (!name || !company || !phone || !email) {
+        msg.className = 'text-sm rounded-xl p-3.5 border border-red-300 bg-red-50 text-red-800';
+        msg.textContent = 'Enter your name, company, phone number, and work email to send the inquiry.';
+        return;
+      }
+      msg.className = 'text-sm rounded-xl p-3.5 border border-emerald-300 bg-emerald-50 text-emerald-900';
+      msg.textContent = `Recorded for ${name} (${company}) — ${product}. This static preview does not send email; call +91\u00a081285\u00a039646 or use WhatsApp for immediate dispatch.`;
+      e.target.reset();
+    });
+
+    function sendWhatsApp() {
+      const name = document.getElementById('fName').value.trim() || 'Procurement contact';
+      const company = document.getElementById('fCompany').value.trim() || 'Industrial buyer';
+      const product = document.getElementById('fProduct').value;
+      const spec = document.getElementById('fSpec').value.trim() || 'Standard';
+      const notes = document.getElementById('fNotes').value.trim() || 'Please share quote and TDS.';
+      const txt = encodeURIComponent(`Dimple Bags 3D Showcase Inquiry\nName: ${name}\nCompany: ${company}\nProduct: ${product}\nSpec: ${spec}\nNotes: ${notes}`);
+      window.open(`https://wa.me/918128539646?text=${txt}`, '_blank', 'noopener,noreferrer');
+    }
+
+    if (window.location.hash === '#tools-classics') openPage('archive', false);
+    renderCalc(23);
+  </script>
+</body>
+</html>
